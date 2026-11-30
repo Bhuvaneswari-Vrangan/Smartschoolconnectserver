@@ -4,7 +4,7 @@ export const config = {
   port: Number(process.env.PORT) || 5000,
   mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/smart_school_connect',
   jwtSecret: process.env.JWT_SECRET || 'dev-only-secret-change-me',
-  clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173','https://smartschoolconnectclient-i3yx.vercel.app',
+  clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
   teacherSignupCode: process.env.TEACHER_SIGNUP_CODE || '',
   ai: {
     gemini: {
