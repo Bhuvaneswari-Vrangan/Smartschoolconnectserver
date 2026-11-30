@@ -10,9 +10,9 @@ app.use(helmet());
 app.use(cors({ origin: config.clientOrigin.split(',') }));
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', routes);
-app.use(notFound);
-app.use(errorHandler);
 app.get('/', (req, res) => res.json({ status: 'ok', message: 'Smart School Connect API' }));
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;
