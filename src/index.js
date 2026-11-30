@@ -2,9 +2,35 @@ import { app } from './app.js';
 import { config } from './config/index.js';
 import { connectDb } from './config/db.js';
 
-connectDb()
-  .then(() => app.listen(config.port, () => console.log(`API running on http://localhost:${config.port}`)))
-  .catch((err) => {
-    console.error('Failed to start:', err.message);
-    process.exit(1);
-  });
+let dbPromise = null;
+
+function ensureDb() {
+  if (!dbPromise) {
+    dbPromise = connectDb().catch((err) => {
+      dbPromise = null; // allow a retry on the next request
+      throw err;
+    });
+  }
+  return dbPromise;
+}
+
+// Used by Vercel: connect to the DB once, then hand the request to Express
+export default async function handler(req, res) {
+  try {
+    await ensureDb();
+    return app(req, res);
+  } catch (err) {
+    console.error('DB connection failed:', err.message);
+    return res.status(500).json({ message: 'Database connection failed' });
+  }
+}
+
+// Used only on your computer
+if (!process.env.VERCEL) {
+  ensureDb()
+    .then(() => app.listen(config.port, () => console.log(`API running on http://localhost:${config.port}`)))
+    .catch((err) => {
+      console.error('Failed to start:', err.message);
+      process.exit(1);
+    });
+}
