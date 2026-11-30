@@ -14,5 +14,12 @@ app.get('/', (req, res) => res.json({ status: 'ok', message: 'Smart School Conne
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use(notFound);
 app.use(errorHandler);
+const allowed = config.clientOrigin.split(',').map((s) => s.trim());
+app.use(cors({
+  origin: (origin, cb) => {
+    if (!origin || allowed.includes(origin) || /\.vercel\.app$/.test(origin)) return cb(null, true);
+    cb(new Error('Not allowed by CORS'));
+  },
+}));
 
 export default app;
