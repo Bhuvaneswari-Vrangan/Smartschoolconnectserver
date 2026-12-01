@@ -6,6 +6,7 @@ import routes from './routes/index.js';
 import { errorHandler, notFound } from './middleware/error.js';
 
 export const app = express();
+app.set('trust proxy', 1)
 
 const allowed = config.clientOrigin.split(',').map((s) => s.trim());
 // Replace "smart-school-connect" with your actual Vercel project name

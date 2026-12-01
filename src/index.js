@@ -2,6 +2,7 @@ import { app } from './app.js';
 import { config } from './config/index.js';
 import { connectDb } from './config/db.js';
 
+
 let dbPromise = null;
 
 function ensureDb() {
