@@ -9,7 +9,7 @@ export const app = express();
 
 const allowed = config.clientOrigin.split(',').map((s) => s.trim());
 // Replace "smart-school-connect" with your actual Vercel project name
-const vercelPreview = /^https:\/\/smart-school-connect[a-z0-9-]*\.vercel\.app$/;
+const vercelPreview = /^https:\/\/smartschoolconnect[a-z0-9-]*\.vercel\.app$/;
 
 app.use(helmet());
 app.use(
