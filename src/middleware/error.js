@@ -18,7 +18,3 @@ export function errorHandler(err, _req, res, _next) {
   if (status === 500) console.error(err);
   res.status(status).json({ message: status === 500 ? 'Something went wrong on the server.' : err.message });
 }
-export function errorHandler(err, req, res, next) {
-  console.error('[API ERROR]', req.method, req.originalUrl, err);
-  // ...your existing response code
-}
