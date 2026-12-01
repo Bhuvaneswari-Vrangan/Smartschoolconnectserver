@@ -3,7 +3,7 @@ import 'dotenv/config';
 export const config = {
   port: Number(process.env.PORT) || 5000,
   mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/smart_school_connect',
-  jwtSecret: process.env.JWT_SECRET || 'dev-only-secret-change-me',
+  jwtSecret: process.env.JWT_SECRET || '2c9480489e026bbd2087e12cc350e0ff14954cabcf588aac62c50d6fcccfdbb156383f73e3a2283b7cce44f9d20c7e9c',
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
   teacherSignupCode: process.env.TEACHER_SIGNUP_CODE || '',
   ai: {
