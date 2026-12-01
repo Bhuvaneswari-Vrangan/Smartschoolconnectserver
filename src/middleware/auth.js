@@ -11,11 +11,9 @@ export async function authenticate(req, _res, next) {
     let payload;
     try {
       payload = jwt.verify(token, config.jwtSecret);
-    } 
-     catch (error) {
-  console.log("LOGIN ERROR:", error);
-  res.status(500).json({ message: error.message, fullError: error.toString() });
-}
+    } catch {
+      throw new AppError(401, 'Your session has expired. Please sign in again.');
+    }
     const user = await userRepository.findById(payload.id);
     if (!user) throw new AppError(401, 'Account no longer exists.');
     req.user = user;
