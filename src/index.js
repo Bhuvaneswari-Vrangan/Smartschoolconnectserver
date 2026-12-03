@@ -2,7 +2,6 @@ import { app } from './app.js';
 import { config } from './config/index.js';
 import { connectDb } from './config/db.js';
 
-
 let dbPromise = null;
 
 function ensureDb() {
@@ -17,6 +16,14 @@ function ensureDb() {
 
 // Used by Vercel: connect to the DB once, then hand the request to Express
 export default async function handler(req, res) {
+  // Restore the original path sent by the Vercel rewrite
+  const url = new URL(req.url, 'http://localhost');
+  const originalPath = url.searchParams.get('__path');
+  if (originalPath !== null) {
+    url.searchParams.delete('__path');
+    req.url = '/' + originalPath + url.search;
+  }
+
   try {
     await ensureDb();
     return app(req, res);
