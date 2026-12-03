@@ -1,38 +1,47 @@
-import jwt from 'jsonwebtoken';
-import { config } from '../config/index.js';
-import { AppError } from '../utils/AppError.js';
-import { userRepository } from '../repositories/userRepository.js';
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { config } from './config/index.js';
+import routes from './routes/index.js';
+import { errorHandler, notFound } from './middleware/error.js';
 
-// Routes that must work without a token
-const PUBLIC_ROUTES = /\/auth\/(login|register|signup)\/?$/;
+export const app = express();
+app.set('trust proxy', 1);
 
-export async function authenticate(req, _res, next) {
-  try {
-    const path = req.originalUrl.split('?')[0];
-    if (PUBLIC_ROUTES.test(path)) return next();
-
-    const header = req.headers.authorization || '';
-    const token = header.startsWith('Bearer ') ? header.slice(7) : null;
-if (!token) throw new AppError(401, `DEBUG-1: ${req.method} ${req.originalUrl}`);
-
-    let payload;
-    try {
-      payload = jwt.verify(token, config.jwtSecret);
-    } catch {
-      throw new AppError(401, 'Your session has expired. Please sign in again.');
-    }
-
-    const user = await userRepository.findById(payload.id);
-    if (!user) throw new AppError(401, 'Account no longer exists.');
-
-    req.user = user;
-    next();
-  } catch (err) {
-    next(err);
+// Restore the original path sent by the Vercel rewrite
+app.use((req, _res, next) => {
+  const url = new URL(req.url, 'http://localhost');
+  const originalPath = url.searchParams.get('__path');
+  if (originalPath !== null) {
+    url.searchParams.delete('__path');
+    req.url = '/' + originalPath.replace(/^\/+/, '') + url.search;
+    req.originalUrl = req.url;
   }
-}
+  next();
+});
 
-export const requireRole = (...roles) => (req, _res, next) =>
-  roles.includes(req.user?.role)
-    ? next()
-    : next(new AppError(403, 'You do not have permission to do that.'));
+const allowed = config.clientOrigin.split(',').map((s) => s.trim());
+const vercelPreview = /^https:\/\/smartschoolconnect[a-z0-9-]*\.vercel\.app$/;
+
+app.use(helmet());
+app.use(
+  cors({
+    origin: (origin, cb) => {
+      // no origin = curl/Postman/server-to-server
+      if (!origin || allowed.includes(origin) || vercelPreview.test(origin)) {
+        return cb(null, true);
+      }
+      cb(null, false);
+    },
+  })
+);
+app.use(express.json({ limit: '100kb' }));
+
+app.get('/', (req, res) => res.json({ status: 'ok', message: 'Smart School Connect API' }));
+app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+app.use('/api', routes);
+
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;

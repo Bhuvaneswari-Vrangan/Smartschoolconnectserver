@@ -6,10 +6,21 @@ import routes from './routes/index.js';
 import { errorHandler, notFound } from './middleware/error.js';
 
 export const app = express();
-app.set('trust proxy', 1)
+app.set('trust proxy', 1);
+
+// Restore the original path sent by the Vercel rewrite
+app.use((req, _res, next) => {
+  const url = new URL(req.url, 'http://localhost');
+  const originalPath = url.searchParams.get('__path');
+  if (originalPath !== null) {
+    url.searchParams.delete('__path');
+    req.url = '/' + originalPath.replace(/^\/+/, '') + url.search;
+    req.originalUrl = req.url;
+  }
+  next();
+});
 
 const allowed = config.clientOrigin.split(',').map((s) => s.trim());
-// Replace "smart-school-connect" with your actual Vercel project name
 const vercelPreview = /^https:\/\/smartschoolconnect[a-z0-9-]*\.vercel\.app$/;
 
 app.use(helmet());
