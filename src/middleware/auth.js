@@ -13,7 +13,7 @@ export async function authenticate(req, _res, next) {
 
     const header = req.headers.authorization || '';
     const token = header.startsWith('Bearer ') ? header.slice(7) : null;
-    if (!token) throw new AppError(401, 'Please sign in to continue.');
+if (!token) throw new AppError(401, `DEBUG-1: ${req.method} ${req.originalUrl}`);
 
     let payload;
     try {
