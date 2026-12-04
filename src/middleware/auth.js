@@ -14,7 +14,8 @@ app.use((req, _res, next) => {
   const originalPath = url.searchParams.get('__path');
   if (originalPath !== null) {
     url.searchParams.delete('__path');
-    req.url = '/' + originalPath.replace(/^\/+/, '') + url.search;
+    const cleanPath = originalPath.replace(/^\/+/, '').replace(/^api\//, '');
+    req.url = '/api/' + cleanPath + url.search;
     req.originalUrl = req.url;
   }
   next();
