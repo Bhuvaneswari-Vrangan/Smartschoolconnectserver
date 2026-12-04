@@ -21,7 +21,8 @@ export default async function handler(req, res) {
   const originalPath = url.searchParams.get('__path');
   if (originalPath !== null) {
     url.searchParams.delete('__path');
-    req.url = '/' + originalPath + url.search;
+    const cleanPath = originalPath.replace(/^\/+/, '').replace(/^api\//, '');
+    req.url = '/api/' + cleanPath + url.search;
   }
 
   try {
